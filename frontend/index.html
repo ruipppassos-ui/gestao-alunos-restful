@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Alunos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f6fb;
+      --white: #ffffff;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --danger: #ef4444;
+      --danger-dark: #b91c1c;
+      --success: #22c55e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+    }
+    header h1 { font-size: 1.4rem; font-weight: 700; }
+
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.75rem 2rem;
+    }
+    nav button {
+      padding: 0.5rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    nav button.active { background: var(--primary); color: #fff; }
+    nav button:hover:not(.active) { background: var(--bg); color: var(--primary); }
+
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--primary);
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-grid-1 { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input, .form-group select {
+      padding: 0.6rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+      color: var(--text);
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .form-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+
+    .btn {
+      padding: 0.55rem 1.3rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-dark); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.82rem; }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+      color: var(--text);
+    }
+    .search-bar input:focus { border-color: var(--primary); }
+    .search-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    thead { background: var(--bg); }
+    th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f9ff; }
+    .actions-cell { display: flex; gap: 0.5rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #ede9fe;
+      color: var(--primary-dark);
+    }
+
+    mark {
+      background: #fef08a;
+      color: var(--text);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--muted);
+    }
+    .empty-state span { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: 0.9rem 1.4rem;
+      border-radius: var(--radius);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--success); }
+    #toast.error { background: var(--danger); }
+
+    .loading { text-align: center; padding: 2rem; color: var(--muted); font-style: italic; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .api-bar {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .api-bar strong { color: var(--primary); }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.1rem; }
+      .search-info { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>🎓</span>
+  <h1>Sistema de Gestão de Alunos</h1>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('alunos', this)">👤 Alunos</button>
+  <button onclick="showSection('cursos', this)">📚 Cursos</button>
+</nav>
+
+<main>
+
+  <!-- ===== SECÇÃO ALUNOS ===== -->
+  <section id="sec-alunos" class="section active">
+
+    <div class="card">
+      <div class="card-title" id="form-aluno-title">➕ Adicionar Aluno</div>
+      <div class="api-bar">A comunicar com: <strong id="api-label"></strong></div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome</label>
+          <input type="text" id="inp-nome" placeholder="Ex: João" />
+        </div>
+        <div class="form-group">
+          <label>Apelido</label>
+          <input type="text" id="inp-apelido" placeholder="Ex: Silva" />
+        </div>
+        <div class="form-group">
+          <label>Curso</label>
+          <select id="inp-curso">
+            <option value="">— Seleciona um curso —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ano Curricular</label>
+          <select id="inp-ano">
+            <option value="1">1.º Ano</option>
+            <option value="2">2.º Ano</option>
+            <option value="3">3.º Ano</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="submitAluno()">💾 Guardar</button>
+        <button class="btn btn-outline" onclick="cancelarEdicaoAluno()" id="btn-cancelar-aluno" style="display:none">✖ Cancelar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Lista de Alunos</div>
+
+      <div class="search-bar">
+        <input
+          type="text"
+          id="pesquisa-aluno"
+          placeholder="🔍 Pesquisar por nome, apelido ou curso..."
+          oninput="filtrarAlunos()"
+        />
+        <span class="search-info" id="search-info"></span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome Completo</th>
+              <th>Curso</th>
+              <th>Ano</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-alunos">
+            <tr><td colspan="5" class="loading">A carregar...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECÇÃO CURSOS ===== -->
+  <section id="sec-cursos" class="section">
+
+    <div class="card">
+      <div class="card-title" id="form-curso-title">➕ Adicionar Curso</div>
+      <div class="api-bar">A comunicar com: <strong id="api-label-curso"></strong></div>
+
+      <div class="form-grid-1">
+        <div class="form-group">
+          <label>Nome do Curso</label>
+          <input type="text" id="inp-nomeCurso" placeholder="Ex: Engenharia Informática" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="submitCurso()">💾 Guardar</button>
+        <button class="btn btn-outline" onclick="cancelarEdicaoCurso()" id="btn-cancelar-curso" style="display:none">✖ Cancelar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📚 Lista de Cursos</div>
+
+      <div class="search-bar">
+        <input
+          type="text"
+          id="pesquisa-curso"
+          placeholder="🔍 Pesquisar curso..."
+          oninput="filtrarCursos()"
+        />
+        <span class="search-info" id="search-info-curso"></span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome do Curso</th>
+              <th>Alunos Inscritos</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-cursos">
+            <tr><td colspan="4" class="loading">A carregar...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  // ============================================================
+  // MUDA AQUI PARA LIGAR AO BACKEND REAL (MongoDB) OU AO JSON-SERVER
+  // ============================================================
+  const API_BASE = 'http://localhost:5000';
+
+  let editandoAlunoId = null;
+  let editandoCursoId = null;
+  let cursosCache = [];
+  let alunosCache = [];
+
+  // ── Utilidades ───────────────────────────────────────────────
+  function showToast(msg, tipo = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + tipo;
+    setTimeout(() => { t.className = ''; }, 3000);
+  }
+
+  function showSection(sec, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + sec).classList.add('active');
+    btn.classList.add('active');
+    if (sec === 'cursos') renderCursos();
+  }
+
+  // Pega no id do curso de um aluno, quer venha como string (JSON-Server)
+  // quer venha como objeto populado pelo Mongoose ({ _id, nomeDoCurso })
+  function getIdCurso(aluno) {
+    if (aluno.idCurso && typeof aluno.idCurso === 'object') {
+      return aluno.idCurso._id || aluno.idCurso.id;
+    }
+    return aluno.idCurso;
+  }
+
+  function getAlunoId(aluno) {
+    return aluno._id || aluno.id;
+  }
+
+  function getCursoId(curso) {
+    return curso._id || curso.id;
+  }
+
+  function nomeCurso(idCurso) {
+    const c = cursosCache.find(c => getCursoId(c) == idCurso);
+    return c ? c.nomeDoCurso : '—';
+  }
+
+  function highlight(texto, pesquisa) {
+    if (!pesquisa) return texto;
+    const regex = new RegExp('(' + pesquisa.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return texto.replace(regex, '<mark>$1</mark>');
+  }
+
+  // ── Carregar dados ───────────────────────────────────────────
+  async function carregarCursos() {
+    try {
+      const res = await fetch(API_BASE + '/cursos');
+      cursosCache = await res.json();
+      const sel = document.getElementById('inp-curso');
+      sel.innerHTML = '<option value="">— Seleciona um curso —</option>';
+      cursosCache.forEach(c => {
+        const op = document.createElement('option');
+        op.value = getCursoId(c);
+        op.textContent = c.nomeDoCurso;
+        sel.appendChild(op);
+      });
+    } catch {
+      showToast('Erro ao carregar cursos. O servidor está ligado?', 'error');
+    }
+  }
+
+  async function carregarAlunos() {
+    try {
+      const res = await fetch(API_BASE + '/alunos');
+      alunosCache = await res.json();
+      renderAlunos();
+    } catch {
+      document.getElementById('tbody-alunos').innerHTML =
+        '<tr><td colspan="5" class="loading">⚠️ Não foi possível ligar ao servidor.</td></tr>';
+    }
+  }
+
+  // ── Render Alunos (com pesquisa) ─────────────────────────────
+  function renderAlunos(filtro = '') {
+    const tbody = document.getElementById('tbody-alunos');
+    const info = document.getElementById('search-info');
+
+    const lista = filtro
+      ? alunosCache.filter(a => {
+          const texto = (a.nome + ' ' + a.apelido + ' ' + nomeCurso(getIdCurso(a))).toLowerCase();
+          return texto.includes(filtro.toLowerCase());
+        })
+      : alunosCache;
+
+    if (filtro) {
+      info.textContent = lista.length + ' resultado(s) para "' + filtro + '"';
+    } else {
+      info.textContent = alunosCache.length + ' aluno(s) no total';
+    }
+
+    if (!lista.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="5">
+          <div class="empty-state">
+            <span>🔍</span>
+            Nenhum aluno encontrado${filtro ? ' para "' + filtro + '"' : ''}.
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = lista.map((a, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${highlight(a.nome + ' ' + a.apelido, filtro)}</strong></td>
+        <td>${highlight(nomeCurso(getIdCurso(a)), filtro)}</td>
+        <td><span class="badge">${a.anoCurricular}.º Ano</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-outline btn-sm" onclick="editarAluno('${getAlunoId(a)}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="apagarAluno('${getAlunoId(a)}')">🗑️ Apagar</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filtrarAlunos() {
+    const filtro = document.getElementById('pesquisa-aluno').value;
+    renderAlunos(filtro);
+  }
+
+  // ── Render Cursos (com pesquisa) ─────────────────────────────
+  async function renderCursos(filtro = '') {
+    const tbody = document.getElementById('tbody-cursos');
+    const info = document.getElementById('search-info-curso');
+    try {
+      await carregarCursos();
+      if (!alunosCache.length) {
+        const res = await fetch(API_BASE + '/alunos');
+        alunosCache = await res.json();
+      }
+
+      const lista = filtro
+        ? cursosCache.filter(c => c.nomeDoCurso.toLowerCase().includes(filtro.toLowerCase()))
+        : cursosCache;
+
+      if (filtro) {
+        info.textContent = lista.length + ' resultado(s) para "' + filtro + '"';
+      } else {
+        info.textContent = cursosCache.length + ' curso(s) no total';
+      }
+
+      if (!lista.length) {
+        tbody.innerHTML = `
+          <tr><td colspan="4">
+            <div class="empty-state">
+              <span>🔍</span>
+              Nenhum curso encontrado${filtro ? ' para "' + filtro + '"' : ''}.
+            </div>
+          </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map((c, i) => {
+        const cId = getCursoId(c);
+        const total = alunosCache.filter(a => getIdCurso(a) == cId).length;
+        return `<tr>
+          <td>${i + 1}</td>
+          <td><strong>${highlight(c.nomeDoCurso, filtro)}</strong></td>
+          <td><span class="badge">${total}</span></td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-outline btn-sm" onclick="editarCurso('${cId}')">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="apagarCurso('${cId}')">🗑️ Apagar</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    } catch {
+      tbody.innerHTML = '<tr><td colspan="4" class="loading">⚠️ Erro ao carregar cursos.</td></tr>';
+    }
+  }
+
+  function filtrarCursos() {
+    const filtro = document.getElementById('pesquisa-curso').value;
+    renderCursos(filtro);
+  }
+
+  // ── CRUD Alunos ──────────────────────────────────────────────
+  async function submitAluno() {
+    const nome = document.getElementById('inp-nome').value.trim();
+    const apelido = document.getElementById('inp-apelido').value.trim();
+    const idCurso = document.getElementById('inp-curso').value;
+    const anoCurricular = parseInt(document.getElementById('inp-ano').value);
+
+    if (!nome || !apelido || !idCurso) {
+      showToast('Preenche todos os campos!', 'error');
+      return;
+    }
+
+    const payload = { nome, apelido, idCurso, anoCurricular };
+
+    try {
+      if (editandoAlunoId !== null) {
+        const res = await fetch(API_BASE + '/alunos/' + editandoAlunoId, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        showToast('✅ Aluno atualizado com sucesso!');
+        cancelarEdicaoAluno();
+      } else {
+        const res = await fetch(API_BASE + '/alunos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        showToast('✅ Aluno adicionado com sucesso!');
+        limparFormAluno();
+      }
+      await carregarAlunos();
+    } catch {
+      showToast('Erro ao guardar aluno!', 'error');
+    }
+  }
+
+  function editarAluno(id) {
+    const aluno = alunosCache.find(a => getAlunoId(a) === id);
+    if (!aluno) return;
+    editandoAlunoId = id;
+    document.getElementById('inp-nome').value = aluno.nome;
+    document.getElementById('inp-apelido').value = aluno.apelido;
+    document.getElementById('inp-curso').value = getIdCurso(aluno);
+    document.getElementById('inp-ano').value = aluno.anoCurricular;
+    document.getElementById('form-aluno-title').textContent = '✏️ Editar Aluno — ' + aluno.nome + ' ' + aluno.apelido;
+    document.getElementById('btn-cancelar-aluno').style.display = 'inline-flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function apagarAluno(id) {
+    if (!confirm('Tens a certeza que queres apagar este aluno?')) return;
+    try {
+      const res = await fetch(API_BASE + '/alunos/' + id, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      showToast('🗑️ Aluno apagado!');
+      await carregarAlunos();
+    } catch {
+      showToast('Erro ao apagar aluno!', 'error');
+    }
+  }
+
+  function cancelarEdicaoAluno() {
+    editandoAlunoId = null;
+    limparFormAluno();
+    document.getElementById('form-aluno-title').textContent = '➕ Adicionar Aluno';
+    document.getElementById('btn-cancelar-aluno').style.display = 'none';
+  }
+
+  function limparFormAluno() {
+    document.getElementById('inp-nome').value = '';
+    document.getElementById('inp-apelido').value = '';
+    document.getElementById('inp-curso').value = '';
+    document.getElementById('inp-ano').value = '1';
+  }
+
+  // ── CRUD Cursos ──────────────────────────────────────────────
+  async function submitCurso() {
+    const nomeDoCurso = document.getElementById('inp-nomeCurso').value.trim();
+
+    if (!nomeDoCurso) {
+      showToast('Escreve o nome do curso!', 'error');
+      return;
+    }
+
+    const existe = cursosCache.find(
+      c => c.nomeDoCurso.toLowerCase() === nomeDoCurso.toLowerCase() && getCursoId(c) !== editandoCursoId
+    );
+    if (existe) {
+      showToast('Já existe um curso com esse nome!', 'error');
+      return;
+    }
+
+    try {
+      if (editandoCursoId !== null) {
+        const res = await fetch(API_BASE + '/cursos/' + editandoCursoId, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nomeDoCurso })
+        });
+        if (!res.ok) throw new Error();
+        showToast('✅ Curso atualizado com sucesso!');
+        cancelarEdicaoCurso();
+      } else {
+        const res = await fetch(API_BASE + '/cursos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nomeDoCurso })
+        });
+        if (!res.ok) throw new Error();
+        showToast('✅ Curso adicionado com sucesso!');
+        limparFormCurso();
+      }
+      await renderCursos();
+    } catch {
+      showToast('Erro ao guardar curso!', 'error');
+    }
+  }
+
+  function editarCurso(id) {
+    const curso = cursosCache.find(c => getCursoId(c) === id);
+    if (!curso) return;
+    editandoCursoId = id;
+    document.getElementById('inp-nomeCurso').value = curso.nomeDoCurso;
+    document.getElementById('form-curso-title').textContent = '✏️ Editar Curso — ' + curso.nomeDoCurso;
+    document.getElementById('btn-cancelar-curso').style.display = 'inline-flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function apagarCurso(id) {
+    const curso = cursosCache.find(c => getCursoId(c) === id);
+    const alunosNoCurso = alunosCache.filter(a => getIdCurso(a) == id).length;
+
+    if (alunosNoCurso > 0) {
+      showToast('Não podes apagar um curso com alunos inscritos!', 'error');
+      return;
+    }
+
+    if (!confirm('Tens a certeza que queres apagar o curso "' + curso.nomeDoCurso + '"?')) return;
+
+    try {
+      const res = await fetch(API_BASE + '/cursos/' + id, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      showToast('🗑️ Curso apagado!');
+      await renderCursos();
+    } catch {
+      showToast('Erro ao apagar curso!', 'error');
+    }
+  }
+
+  function cancelarEdicaoCurso() {
+    editandoCursoId = null;
+    limparFormCurso();
+    document.getElementById('form-curso-title').textContent = '➕ Adicionar Curso';
+    document.getElementById('btn-cancelar-curso').style.display = 'none';
+  }
+
+  function limparFormCurso() {
+    document.getElementById('inp-nomeCurso').value = '';
+  }
+
+  // ── Init ─────────────────────────────────────────────────────
+  (async () => {
+    document.getElementById('api-label').textContent = API_BASE + '/alunos';
+    document.getElementById('api-label-curso').textContent = API_BASE + '/cursos';
+    await carregarCursos();
+    await carregarAlunos();
+  })();
+</script>
+</body>
+</html>

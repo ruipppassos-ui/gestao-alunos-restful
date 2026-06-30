@@ -1,0 +1,71 @@
+{
+  "alunos": [
+    {
+      "id": 2,
+      "nome": "Bruno",
+      "apelido": "Costa",
+      "idCurso": 2,
+      "anoCurricular": 2
+    },
+    {
+      "id": 3,
+      "nome": "Carla",
+      "apelido": "Ferreira",
+      "idCurso": 1,
+      "anoCurricular": 3
+    },
+    {
+      "id": 4,
+      "nome": "Daniel",
+      "apelido": "Rodrigues",
+      "idCurso": 3,
+      "anoCurricular": 1
+    },
+    {
+      "id": 5,
+      "nome": "Eva",
+      "apelido": "Martins",
+      "idCurso": 2,
+      "anoCurricular": 2
+    },
+    {
+      "nome": "Passos",
+      "apelido": "Pedro",
+      "idCurso": 1,
+      "anoCurricular": 2,
+      "id": 6
+    },
+    {
+      "nome": "Rui",
+      "apelido": "Passos",
+      "idCurso": 4,
+      "anoCurricular": 2,
+      "id": 7
+    },
+    {
+      "nome": "Pedro",
+      "apelido": "Pascal",
+      "idCurso": 1,
+      "anoCurricular": 3,
+      "id": 8
+    }
+  ],
+  "cursos": [
+    {
+      "id": 1,
+      "nomeDoCurso": "Engenharia Informática"
+    },
+    {
+      "id": 2,
+      "nomeDoCurso": "Gestão de Empresas"
+    },
+    {
+      "id": 3,
+      "nomeDoCurso": "Design Multimédia"
+    },
+    {
+      "id": 4,
+      "nomeDoCurso": "ECGM"
+    }
+  ]
+}
